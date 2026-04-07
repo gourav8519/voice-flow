@@ -23,10 +23,18 @@ import {
   Select,
   MenuItem,
   FormControl,
+  Avatar,
 } from '@mui/material';
 import {
   Tune as TuneIcon,
   Person as PersonIcon,
+  DarkMode as DarkModeIcon,
+  Keyboard as KeyboardIcon,
+  Mic as MicIcon,
+  Language as LanguageIcon,
+  ContentPaste as PasteIcon,
+  Logout as LogoutIcon,
+  DeleteForever as DeleteIcon,
 } from '@mui/icons-material';
 import { useTheme } from '@mui/material/styles';
 import { useTheme as useAppTheme } from '../context/ThemeContext';
@@ -64,12 +72,10 @@ function Settings() {
   const [microphones, setMicrophones] = useState([]);
   const [selectedMic, setSelectedMic] = useState('default');
 
-  // Load microphones on mount
   useEffect(() => {
     loadMicrophones();
   }, []);
 
-  // Update selected language when settings change
   useEffect(() => {
     setSelectedLanguage(settings.language || 'auto');
   }, [settings.language]);
@@ -86,11 +92,14 @@ function Settings() {
 
   const formatShortcut = (shortcut) => {
     if (!shortcut) return 'Not set';
+    const isMac = navigator.platform?.toLowerCase().includes('mac');
     return shortcut
-      .replace('CommandOrControl', 'Ctrl')
-      .replace('Command', 'Cmd')
+      .replace('CommandOrControl', isMac ? '\u2318' : 'Ctrl')
+      .replace('Command', isMac ? '\u2318' : 'Ctrl')
       .replace('Control', 'Ctrl')
-      .replace(/\+/g, ' + ');
+      .replace('Shift', isMac ? '\u21E7' : 'Shift')
+      .replace('Alt', isMac ? '\u2325' : 'Alt')
+      .replace(/\+/g, isMac ? ' ' : ' + ');
   };
 
   const getLanguageLabel = (value) => {
@@ -98,18 +107,15 @@ function Settings() {
   };
 
   const getMicrophoneLabel = () => {
-    if (selectedMic === 'default') return 'Auto-detect (Default)';
+    if (selectedMic === 'default') return 'Default microphone';
     const mic = microphones.find(m => m.deviceId === selectedMic);
-    return mic?.label || 'Auto-detect (Default)';
+    return mic?.label || 'Default microphone';
   };
 
-  // Handle keyboard shortcut recording
   const handleShortcutKeyDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
-
     const keys = [];
-
     if (e.ctrlKey || e.metaKey) keys.push('CommandOrControl');
     if (e.shiftKey) keys.push('Shift');
     if (e.altKey) keys.push('Alt');
@@ -118,9 +124,7 @@ function Settings() {
     const key = e.key;
     const code = e.code;
 
-    if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
-      return;
-    }
+    if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) return;
 
     if (code.startsWith('F') && /^F\d+$/.test(code)) {
       keyName = code;
@@ -136,9 +140,7 @@ function Settings() {
       keyName = key;
     }
 
-    if (keyName) {
-      keys.push(keyName);
-    }
+    if (keyName) keys.push(keyName);
 
     if (keys.length === 1 && keys[0].startsWith('F') && /^F\d+$/.test(keys[0])) {
       setNewShortcut(keys[0]);
@@ -200,34 +202,81 @@ function Settings() {
     }
   };
 
-  // Shared styles
-  const settingRowSx = {
-    border: `1px solid ${theme.palette.divider}`,
-    borderRadius: 2,
-    mb: 1.5,
-  };
-  const settingRowInnerSx = {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    p: 2,
-  };
+  const SettingRow = ({ icon: Icon, iconGradient, title, subtitle, action, noBorder }) => (
+    <Paper
+      elevation={0}
+      sx={{
+        border: `1px solid ${theme.palette.custom.cardBorder}`,
+        borderRadius: 3,
+        mb: noBorder ? 0 : 1.5,
+        bgcolor: theme.palette.custom.cardBg,
+        transition: 'all 0.15s ease',
+        '&:hover': {
+          borderColor: theme.palette.primary.light,
+        },
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          p: 2.5,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: 2,
+              background: iconGradient || theme.palette.custom.gradient,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Icon sx={{ fontSize: 18, color: 'white' }} />
+          </Box>
+          <Box>
+            <Typography sx={{ fontWeight: 600, fontSize: 14, color: theme.palette.text.primary }}>
+              {title}
+            </Typography>
+            <Typography sx={{ fontSize: 12, color: theme.palette.text.secondary, mt: 0.25 }}>
+              {subtitle}
+            </Typography>
+          </Box>
+        </Box>
+        {action}
+      </Box>
+    </Paper>
+  );
+
   const outlinedButtonSx = {
-    borderColor: theme.palette.divider,
+    borderColor: theme.palette.custom.cardBorder,
     color: theme.palette.text.primary,
-    '&:hover': { bgcolor: theme.palette.custom.sidebarHover, borderColor: theme.palette.divider },
+    borderRadius: 2,
+    fontWeight: 500,
+    fontSize: 13,
+    px: 2,
+    '&:hover': {
+      bgcolor: theme.palette.custom.sidebarHover,
+      borderColor: theme.palette.primary.light,
+    },
   };
 
   return (
-    <Box sx={{ display: 'flex', height: '100%', p: 2 }}>
+    <Box sx={{ display: 'flex', height: '100%', p: 3 }}>
       <Paper
         elevation={0}
         sx={{
           display: 'flex',
           flex: 1,
-          border: `1px solid ${theme.palette.divider}`,
+          border: `1px solid ${theme.palette.custom.cardBorder}`,
           borderRadius: 3,
           overflow: 'hidden',
+          bgcolor: theme.palette.background.paper,
         }}
       >
         {/* Settings Sidebar */}
@@ -235,7 +284,7 @@ function Settings() {
           sx={{
             width: 200,
             bgcolor: theme.palette.custom.sidebar,
-            borderRight: `1px solid ${theme.palette.divider}`,
+            borderRight: `1px solid ${theme.palette.custom.sidebarBorder}`,
             p: 2,
             display: 'flex',
             flexDirection: 'column',
@@ -246,12 +295,13 @@ function Settings() {
               fontSize: 11,
               fontWeight: 600,
               color: theme.palette.text.secondary,
-              letterSpacing: 0.5,
+              letterSpacing: '0.06em',
               mb: 2,
               px: 1,
+              textTransform: 'uppercase',
             }}
           >
-            SETTINGS
+            Settings
           </Typography>
 
           <List disablePadding>
@@ -260,12 +310,15 @@ function Settings() {
               const isActive = activeTab === tab.id;
 
               return (
-                <ListItem key={tab.id} disablePadding sx={{ mb: 0.25 }}>
+                <ListItem key={tab.id} disablePadding sx={{ mb: 0.5 }}>
                   <ListItemButton
                     onClick={() => setActiveTab(tab.id)}
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 2.5,
+                      py: 1,
                       bgcolor: isActive ? theme.palette.custom.activeItemBg : 'transparent',
+                      borderLeft: isActive ? `3px solid ${theme.palette.primary.main}` : '3px solid transparent',
+                      transition: 'all 0.15s ease',
                       '&:hover': {
                         bgcolor: isActive ? theme.palette.custom.activeItemBg : theme.palette.custom.sidebarHover,
                       },
@@ -275,7 +328,7 @@ function Settings() {
                       <Icon
                         sx={{
                           fontSize: 18,
-                          color: isActive ? theme.palette.text.primary : theme.palette.text.secondary,
+                          color: isActive ? theme.palette.primary.main : theme.palette.text.secondary,
                         }}
                       />
                     </ListItemIcon>
@@ -283,7 +336,7 @@ function Settings() {
                       primary={tab.label}
                       primaryTypographyProps={{
                         fontSize: 14,
-                        fontWeight: isActive ? 500 : 400,
+                        fontWeight: isActive ? 600 : 400,
                         color: isActive ? theme.palette.text.primary : theme.palette.text.secondary,
                       }}
                     />
@@ -296,12 +349,12 @@ function Settings() {
           <Typography
             sx={{
               mt: 'auto',
-              fontSize: 12,
+              fontSize: 11,
               color: theme.palette.text.secondary,
               px: 1,
             }}
           >
-            Flow v1.0.0
+            Voice Flow v1.0.0
           </Typography>
         </Box>
 
@@ -309,214 +362,195 @@ function Settings() {
         <Box sx={{ flex: 1, p: 4, overflow: 'auto' }}>
           {activeTab === 'general' && (
             <>
-              <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, color: theme.palette.text.primary }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5, color: theme.palette.text.primary }}>
                 General
               </Typography>
+              <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary, mb: 3 }}>
+                Customize your Voice Flow experience
+              </Typography>
 
-              {/* Dark Mode */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Dark Mode
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      Switch between light and dark theme
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={DarkModeIcon}
+                iconGradient="linear-gradient(135deg, #2D3436 0%, #636E72 100%)"
+                title="Dark Mode"
+                subtitle="Switch between light and dark theme"
+                action={
                   <Switch
                     checked={mode === 'dark'}
                     onChange={toggleTheme}
-                    sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': {
-                        color: '#4f8cff',
-                      },
-                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                        bgcolor: '#4f8cff',
-                      },
-                    }}
                   />
-                </Box>
-              </Paper>
+                }
+              />
 
-              {/* Keyboard Shortcuts */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Keyboard shortcuts
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      Press{' '}
-                      <Box
-                        component="span"
-                        sx={{
-                          bgcolor: theme.palette.custom.sidebar,
-                          px: 0.75,
-                          py: 0.25,
-                          borderRadius: 1,
-                          fontFamily: 'monospace',
-                          fontSize: 12,
-                        }}
-                      >
-                        {formatShortcut(settings.shortcut)}
-                      </Box>{' '}
-                      to start/stop recording
-                    </Typography>
+              <SettingRow
+                icon={KeyboardIcon}
+                iconGradient={theme.palette.custom.gradient}
+                title="Keyboard Shortcut"
+                subtitle={
+                  <Box component="span">
+                    Currently:{' '}
+                    <Box
+                      component="span"
+                      sx={{
+                        bgcolor: theme.palette.custom.chipBg,
+                        px: 0.75,
+                        py: 0.15,
+                        borderRadius: 1,
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        border: `1px solid ${theme.palette.divider}`,
+                      }}
+                    >
+                      {formatShortcut(settings.shortcut)}
+                    </Box>
                   </Box>
+                }
+                action={
                   <Button
                     variant="outlined"
                     size="small"
-                    onClick={() => {
-                      setNewShortcut('');
-                      setShortcutDialog(true);
-                    }}
+                    onClick={() => { setNewShortcut(''); setShortcutDialog(true); }}
                     sx={outlinedButtonSx}
                   >
                     Change
                   </Button>
-                </Box>
-              </Paper>
+                }
+              />
 
-              {/* Microphone */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Microphone
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      {getMicrophoneLabel()}
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={MicIcon}
+                iconGradient={theme.palette.custom.gradientSecondary}
+                title="Microphone"
+                subtitle={getMicrophoneLabel()}
+                action={
                   <Button
                     variant="outlined"
                     size="small"
-                    onClick={() => {
-                      loadMicrophones();
-                      setMicrophoneDialog(true);
-                    }}
+                    onClick={() => { loadMicrophones(); setMicrophoneDialog(true); }}
                     sx={outlinedButtonSx}
                   >
                     Change
                   </Button>
-                </Box>
-              </Paper>
+                }
+              />
 
-              {/* Language */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Languages
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      {getLanguageLabel(settings.language)}
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={LanguageIcon}
+                iconGradient={theme.palette.custom.gradientCool}
+                title="Language"
+                subtitle={getLanguageLabel(settings.language)}
+                action={
                   <Button
                     variant="outlined"
                     size="small"
-                    onClick={() => {
-                      setSelectedLanguage(settings.language || 'auto');
-                      setLanguageDialog(true);
-                    }}
+                    onClick={() => { setSelectedLanguage(settings.language || 'auto'); setLanguageDialog(true); }}
                     sx={outlinedButtonSx}
                   >
                     Change
                   </Button>
-                </Box>
-              </Paper>
+                }
+              />
 
-              {/* Auto Paste */}
-              <Paper elevation={0} sx={{ ...settingRowSx, mb: 0 }}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Auto Paste
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      Automatically paste transcribed text at cursor position
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={PasteIcon}
+                iconGradient={theme.palette.custom.gradientWarm}
+                title="Auto Paste"
+                subtitle="Paste transcribed text at cursor automatically"
+                noBorder
+                action={
                   <Switch
                     checked={settings.autoPaste ?? true}
                     onChange={handleToggleAutoPaste}
-                    sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': {
-                        color: '#4caf50',
-                      },
-                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                        bgcolor: '#4caf50',
-                      },
-                    }}
                   />
-                </Box>
-              </Paper>
+                }
+              />
             </>
           )}
 
           {activeTab === 'account' && (
             <>
-              <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, color: theme.palette.text.primary }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5, color: theme.palette.text.primary }}>
                 Account
               </Typography>
+              <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary, mb: 3 }}>
+                Manage your profile and data
+              </Typography>
 
-              {/* Profile */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Profile
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      {user?.email || 'Not logged in'}
-                    </Typography>
-                  </Box>
-                  <Button variant="outlined" size="small" sx={outlinedButtonSx}>
-                    Edit
-                  </Button>
+              {/* Profile Card */}
+              <Paper
+                elevation={0}
+                sx={{
+                  border: `1px solid ${theme.palette.custom.cardBorder}`,
+                  borderRadius: 3,
+                  mb: 1.5,
+                  bgcolor: theme.palette.custom.cardBg,
+                  p: 3,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2.5,
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    fontSize: 20,
+                    fontWeight: 700,
+                    background: theme.palette.custom.gradient,
+                    boxShadow: '0 4px 12px rgba(108,92,231,0.25)',
+                  }}
+                >
+                  {(user?.name || user?.email || 'U')[0].toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1 }}>
+                  <Typography sx={{ fontWeight: 600, fontSize: 15, color: theme.palette.text.primary }}>
+                    {user?.name || 'User'}
+                  </Typography>
+                  <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
+                    {user?.email || 'Not logged in'}
+                  </Typography>
                 </Box>
+                <Button variant="outlined" size="small" sx={outlinedButtonSx}>
+                  Edit
+                </Button>
               </Paper>
 
-              {/* Clear History */}
-              <Paper elevation={0} sx={settingRowSx}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Clear History
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      Delete all your transcription history
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={DeleteIcon}
+                iconGradient="linear-gradient(135deg, #FF6B6B 0%, #FF8787 100%)"
+                title="Clear History"
+                subtitle="Delete all transcription history"
+                action={
                   <Button
                     variant="outlined"
                     size="small"
                     onClick={handleClearHistory}
                     sx={{
-                      borderColor: '#ffcdd2',
-                      color: '#e53935',
-                      bgcolor: mode === 'dark' ? 'rgba(229,57,53,0.1)' : '#ffebee',
-                      '&:hover': { bgcolor: mode === 'dark' ? 'rgba(229,57,53,0.2)' : '#ffcdd2', borderColor: '#ffcdd2' },
+                      borderColor: 'rgba(255,107,107,0.3)',
+                      color: '#FF6B6B',
+                      borderRadius: 2,
+                      fontWeight: 500,
+                      fontSize: 13,
+                      px: 2,
+                      '&:hover': {
+                        bgcolor: 'rgba(255,107,107,0.08)',
+                        borderColor: 'rgba(255,107,107,0.5)',
+                      },
                     }}
                   >
                     Clear
                   </Button>
-                </Box>
-              </Paper>
+                }
+              />
 
-              {/* Logout */}
-              <Paper elevation={0} sx={{ ...settingRowSx, mb: 0 }}>
-                <Box sx={settingRowInnerSx}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 500, mb: 0.5, color: theme.palette.text.primary }}>
-                      Logout
-                    </Typography>
-                    <Typography sx={{ fontSize: 13, color: theme.palette.text.secondary }}>
-                      Sign out of your account
-                    </Typography>
-                  </Box>
+              <SettingRow
+                icon={LogoutIcon}
+                iconGradient="linear-gradient(135deg, #636E72 0%, #B2BEC3 100%)"
+                title="Logout"
+                subtitle="Sign out of your account"
+                noBorder
+                action={
                   <Button
                     variant="outlined"
                     size="small"
@@ -525,8 +559,8 @@ function Settings() {
                   >
                     Logout
                   </Button>
-                </Box>
-              </Paper>
+                }
+              />
             </>
           )}
         </Box>
@@ -535,19 +569,15 @@ function Settings() {
       {/* Shortcut Dialog */}
       <Dialog
         open={shortcutDialog}
-        onClose={() => {
-          setShortcutDialog(false);
-          setNewShortcut('');
-        }}
+        onClose={() => { setShortcutDialog(false); setNewShortcut(''); }}
         maxWidth="xs"
         fullWidth
+        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle>Change Keyboard Shortcut</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, fontSize: 18 }}>Change Keyboard Shortcut</DialogTitle>
         <DialogContent>
-          <Typography sx={{ mb: 2, color: theme.palette.text.secondary, fontSize: 14 }}>
+          <Typography sx={{ mb: 2.5, color: theme.palette.text.secondary, fontSize: 13 }}>
             Press the key combination you want to use.
-            <br />
-            Examples: <strong>F6</strong>, <strong>Ctrl+Shift+Space</strong>, <strong>Ctrl+M</strong>
           </Typography>
           <TextField
             fullWidth
@@ -561,27 +591,30 @@ function Settings() {
                 fontFamily: 'monospace',
                 textAlign: 'center',
                 fontSize: 16,
+                fontWeight: 600,
+                borderRadius: 2.5,
               },
             }}
           />
-          <Typography sx={{ mt: 2, color: theme.palette.text.secondary, fontSize: 12 }}>
+          <Typography sx={{ mt: 1.5, color: theme.palette.text.secondary, fontSize: 12 }}>
             Current: {formatShortcut(settings.shortcut)}
           </Typography>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => {
-              setShortcutDialog(false);
-              setNewShortcut('');
-            }}
-          >
+        <DialogActions sx={{ p: 2.5, pt: 1 }}>
+          <Button onClick={() => { setShortcutDialog(false); setNewShortcut(''); }} sx={{ color: theme.palette.text.secondary }}>
             Cancel
           </Button>
           <Button
             variant="contained"
             onClick={handleSaveShortcut}
             disabled={!newShortcut}
-            sx={{ bgcolor: theme.palette.custom.buttonBg, color: theme.palette.custom.buttonText, '&:hover': { bgcolor: theme.palette.custom.buttonHover } }}
+            disableElevation
+            sx={{
+              background: theme.palette.custom.gradient,
+              color: '#fff',
+              borderRadius: 2,
+              '&:hover': { background: 'linear-gradient(135deg, #5A4BD1 0%, #8B7CF0 100%)' },
+            }}
           >
             Save
           </Button>
@@ -594,13 +627,15 @@ function Settings() {
         onClose={() => setMicrophoneDialog(false)}
         maxWidth="xs"
         fullWidth
+        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle>Select Microphone</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, fontSize: 18 }}>Select Microphone</DialogTitle>
         <DialogContent>
           <FormControl fullWidth sx={{ mt: 1 }}>
             <Select
               value={selectedMic}
               onChange={(e) => setSelectedMic(e.target.value)}
+              sx={{ borderRadius: 2.5 }}
             >
               <MenuItem value="default">Auto-detect (Default)</MenuItem>
               {microphones.map((mic) => (
@@ -616,12 +651,18 @@ function Settings() {
             </Typography>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMicrophoneDialog(false)}>Cancel</Button>
+        <DialogActions sx={{ p: 2.5, pt: 1 }}>
+          <Button onClick={() => setMicrophoneDialog(false)} sx={{ color: theme.palette.text.secondary }}>Cancel</Button>
           <Button
             variant="contained"
             onClick={handleSaveMicrophone}
-            sx={{ bgcolor: theme.palette.custom.buttonBg, color: theme.palette.custom.buttonText, '&:hover': { bgcolor: theme.palette.custom.buttonHover } }}
+            disableElevation
+            sx={{
+              background: theme.palette.custom.gradient,
+              color: '#fff',
+              borderRadius: 2,
+              '&:hover': { background: 'linear-gradient(135deg, #5A4BD1 0%, #8B7CF0 100%)' },
+            }}
           >
             Save
           </Button>
@@ -634,8 +675,9 @@ function Settings() {
         onClose={() => setLanguageDialog(false)}
         maxWidth="xs"
         fullWidth
+        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle>Select Language</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, fontSize: 18 }}>Select Language</DialogTitle>
         <DialogContent>
           <RadioGroup
             value={selectedLanguage}
@@ -645,27 +687,40 @@ function Settings() {
               <FormControlLabel
                 key={lang.value}
                 value={lang.value}
-                control={<Radio />}
+                control={
+                  <Radio
+                    sx={{
+                      '&.Mui-checked': { color: theme.palette.primary.main },
+                    }}
+                  />
+                }
                 label={lang.label}
                 sx={{
-                  border: `1px solid ${theme.palette.divider}`,
-                  borderRadius: 2,
-                  mb: 1,
+                  border: `1px solid ${selectedLanguage === lang.value ? theme.palette.primary.light : theme.palette.divider}`,
+                  borderRadius: 2.5,
+                  mb: 0.75,
                   mx: 0,
                   px: 1,
-                  bgcolor: selectedLanguage === lang.value ? theme.palette.custom.sidebar : 'transparent',
-                  '&:hover': { bgcolor: theme.palette.custom.sidebar },
+                  bgcolor: selectedLanguage === lang.value ? theme.palette.custom.activeItemBg : 'transparent',
+                  transition: 'all 0.15s ease',
+                  '&:hover': { bgcolor: theme.palette.custom.sidebarHover },
                 }}
               />
             ))}
           </RadioGroup>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setLanguageDialog(false)}>Cancel</Button>
+        <DialogActions sx={{ p: 2.5, pt: 1 }}>
+          <Button onClick={() => setLanguageDialog(false)} sx={{ color: theme.palette.text.secondary }}>Cancel</Button>
           <Button
             variant="contained"
             onClick={handleSaveLanguage}
-            sx={{ bgcolor: theme.palette.custom.buttonBg, color: theme.palette.custom.buttonText, '&:hover': { bgcolor: theme.palette.custom.buttonHover } }}
+            disableElevation
+            sx={{
+              background: theme.palette.custom.gradient,
+              color: '#fff',
+              borderRadius: 2,
+              '&:hover': { background: 'linear-gradient(135deg, #5A4BD1 0%, #8B7CF0 100%)' },
+            }}
           >
             Save
           </Button>
@@ -683,6 +738,7 @@ function Settings() {
           onClose={() => setToast({ ...toast, open: false })}
           severity={toast.severity}
           variant="filled"
+          sx={{ borderRadius: 2.5 }}
         >
           {toast.message}
         </Alert>

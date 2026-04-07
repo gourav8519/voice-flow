@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Centralized Configuration
+ * Voice Flow - Centralized Configuration
  * Loads settings from .env file
  */
 
@@ -30,7 +30,7 @@ function parseInt(value, defaultValue = 0) {
 const config = {
   // App info
   app: {
-    name: process.env.APP_NAME || 'Pabbly Flow',
+    name: process.env.APP_NAME || 'Voice Flow',
     debug: parseBool(process.env.DEBUG, false)
   },
 

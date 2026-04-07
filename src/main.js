@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Desktop App
+ * Voice Flow - Desktop App
  * Voice-to-text with system-wide typing and Settings UI
  *
  * Flow:
@@ -229,7 +229,7 @@ async function startRecording(source = 'shortcut') {
     // Shortcut: user is in the target app, capture it
     targetApp = await paste.getFrontmostApp();
     // If user triggered shortcut from our own window, treat like button mode
-    const ownAppNames = ['Electron', 'electron', config.app.name, 'Pabbly Flow'];
+    const ownAppNames = ['Electron', 'electron', config.app.name, 'Voice Flow'];
     if (targetApp && ownAppNames.includes(targetApp)) {
       console.log(`[Main] [shortcut] Triggered from own app (${targetApp}), will capture target at paste time`);
       targetApp = null;
@@ -645,13 +645,14 @@ function updateTrayStatus(status) {
 
 function formatShortcutForDisplay(shortcut) {
   if (!shortcut) return 'Not set';
+  const isMac = process.platform === 'darwin';
   return shortcut
-    .replace('CommandOrControl', process.platform === 'darwin' ? 'Cmd' : 'Ctrl')
-    .replace('Command', 'Cmd')
+    .replace('CommandOrControl', isMac ? '⌘' : 'Ctrl')
+    .replace('Command', isMac ? '⌘' : 'Ctrl')
     .replace('Control', 'Ctrl')
-    .replace('Shift', '⇧')
-    .replace('Alt', '⌥')
-    .replace(/\+/g, '+');
+    .replace('Shift', isMac ? '⇧' : 'Shift')
+    .replace('Alt', isMac ? '⌥' : 'Alt')
+    .replace(/\+/g, isMac ? '' : '+');
 }
 
 function createFallbackIcon() {
@@ -746,7 +747,7 @@ function registerGlobalShortcut(shortcut) {
 app.whenReady().then(async () => {
   console.log('');
   console.log('========================================');
-  console.log('  Pabbly Flow - Desktop App');
+  console.log('  Voice Flow - Desktop App');
   console.log('  Voice to Text with Settings');
   console.log('========================================');
   console.log('');
@@ -768,7 +769,7 @@ app.whenReady().then(async () => {
   if (!pasteAvailable) {
     console.log('[Main] ⚠️  AUTO-PASTE DISABLED: Accessibility permission required');
     console.log('[Main]    Go to: System Settings → Privacy & Security → Accessibility');
-    console.log('[Main]    Enable: Electron (or Pabbly Flow)');
+    console.log('[Main]    Enable: Electron (or Voice Flow)');
   }
 
   const sttAvailable = await stt.checkHealth(settings.sttServerUrl);

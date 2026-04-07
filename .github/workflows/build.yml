@@ -1,9 +1,13 @@
-name: Build Desktop App
+name: Build & Release Desktop App
 
 on:
   push:
-    branches: [main]
+    tags:
+      - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-mac:
@@ -26,7 +30,7 @@ jobs:
           DEFAULT_LANGUAGE=auto
           DEFAULT_AUTO_PASTE=true
           DEFAULT_TRANSLATE_TO_ENGLISH=true
-          APP_NAME=Pabbly Flow
+          APP_NAME=Voice Flow
           EOF
 
       - name: Install dependencies
@@ -36,7 +40,7 @@ jobs:
         run: npm run build:mac
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v4
@@ -64,7 +68,7 @@ jobs:
           DEFAULT_LANGUAGE=auto
           DEFAULT_AUTO_PASTE=true
           DEFAULT_TRANSLATE_TO_ENGLISH=true
-          APP_NAME=Pabbly Flow
+          APP_NAME=Voice Flow
           "@ | Out-File -FilePath .env -Encoding utf8
 
       - name: Install dependencies
@@ -73,10 +77,47 @@ jobs:
       - name: Build Windows EXE
         run: npm run build:win
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
           name: windows-exe
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/*.msi
+
+  release:
+    needs: [build-mac, build-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: List artifacts
+        run: find artifacts -type f | head -20
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Voice Flow ${{ github.ref_name }}
+          body: |
+            ## Voice Flow ${{ github.ref_name }}
+
+            ### Downloads
+            - **macOS**: Download the `.dmg` file below
+            - **Windows**: Download the `.exe` installer below
+
+            ### Installation
+            **Mac**: Open the `.dmg`, drag Voice Flow to Applications.
+            **Windows**: Run the `.exe` installer and follow the steps.
+          draft: false
+          prerelease: false
+          files: |
+            artifacts/mac-dmg/*
+            artifacts/windows-exe/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

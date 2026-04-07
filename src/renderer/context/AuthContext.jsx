@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     // Check for saved user session
-    const savedUser = localStorage.getItem('pabbly_user');
+    const savedUser = localStorage.getItem('voice_flow_user');
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
       totalDays: 14,
     };
     setUser(userData);
-    localStorage.setItem('pabbly_user', JSON.stringify(userData));
+    localStorage.setItem('voice_flow_user', JSON.stringify(userData));
     return { success: true };
   };
 
@@ -41,13 +41,13 @@ export function AuthProvider({ children }) {
       totalDays: 14,
     };
     setUser(userData);
-    localStorage.setItem('pabbly_user', JSON.stringify(userData));
+    localStorage.setItem('voice_flow_user', JSON.stringify(userData));
     return { success: true };
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('pabbly_user');
+    localStorage.removeItem('voice_flow_user');
   };
 
   const value = {

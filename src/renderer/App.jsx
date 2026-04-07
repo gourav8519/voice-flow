@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box } from '@mui/material';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import { useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import Sidebar from './components/Sidebar';
@@ -11,14 +11,12 @@ function NotificationBridge() {
   const { showToast } = useToast();
 
   useEffect(() => {
-    // Listen for errors from main process
     if (window.electronAPI?.onError) {
       window.electronAPI.onError((data) => {
         showToast(data.message || 'An error occurred', 'error');
       });
     }
 
-    // Listen for success events from main process
     if (window.electronAPI?.onSuccess) {
       window.electronAPI.onSuccess((data) => {
         showToast(data.message || 'Success', 'success');
@@ -43,13 +41,31 @@ function AppContent() {
       <Box
         sx={{
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           height: '100vh',
           bgcolor: 'background.default',
+          gap: 2,
         }}
       >
-        Loading...
+        <Box
+          sx={{
+            width: 48,
+            height: 48,
+            background: 'linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%)',
+            borderRadius: 2.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 8px 24px rgba(108,92,231,0.3)',
+          }}
+        >
+          <Typography sx={{ color: 'white', fontWeight: 700, fontSize: 22 }}>
+            V
+          </Typography>
+        </Box>
+        <CircularProgress size={24} sx={{ color: '#6C5CE7' }} />
       </Box>
     );
   }

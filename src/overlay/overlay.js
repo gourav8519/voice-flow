@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Overlay Script
+ * Voice Flow - Overlay Script
  * Handles recording timer display and state updates
  */
 

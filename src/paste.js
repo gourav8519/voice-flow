@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Paste Module
+ * Voice Flow - Paste Module
  * Handles system-wide text pasting via clipboard + simulated keystroke
  * Wispr-style: remembers the app + cursor position, pastes back there
  */
@@ -343,7 +343,7 @@ async function checkAvailability() {
       exec(`osascript -e '${script}'`, (error) => {
         if (error) {
           console.error('[Paste] Accessibility permission NOT granted. Auto-paste will not work.');
-          console.error('[Paste] Go to: System Settings → Privacy & Security → Accessibility → Enable Electron/Pabbly Flow');
+          console.error('[Paste] Go to: System Settings → Privacy & Security → Accessibility → Enable Electron/Voice Flow');
           resolve(false);
         } else {
           console.log('[Paste] Accessibility permission OK');

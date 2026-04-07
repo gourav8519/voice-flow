@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Overlay Preload Script
+ * Voice Flow - Overlay Preload Script
  * Exposes only the IPC methods the overlay needs
  */
 

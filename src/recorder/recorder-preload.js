@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Recorder Preload Script
+ * Voice Flow - Recorder Preload Script
  * Exposes only the IPC methods the recorder needs
  */
 

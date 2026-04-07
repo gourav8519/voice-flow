@@ -1,9 +1,9 @@
 {
-  "name": "pabbly-flow",
+  "name": "voice-flow",
   "version": "1.0.0",
   "description": "Voice-to-text desktop app with global shortcut",
   "main": "src/main.js",
-  "author": "Pabbly",
+  "author": "Voice Flow",
   "license": "MIT",
   "scripts": {
     "start": "unset ELECTRON_RUN_AS_NODE && electron .",
@@ -20,8 +20,8 @@
     "generate-icons": "node scripts/generate-icons.js"
   },
   "build": {
-    "appId": "com.pabbly.flow",
-    "productName": "Pabbly Flow",
+    "appId": "com.voiceflow.app",
+    "productName": "Voice Flow",
     "directories": {
       "output": "dist",
       "buildResources": "build"

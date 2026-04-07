@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Settings UI Logic
+ * Voice Flow - Settings UI Logic
  * Handles user interactions and IPC communication
  */
 

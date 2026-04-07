@@ -1,4 +1,4 @@
-# Pabbly Flow - Desktop App
+# Voice Flow - Desktop App
 
 A voice-to-text desktop application that runs in the system tray. Press a global shortcut to trigger voice recording (coming in future steps).
 
@@ -44,7 +44,7 @@ npm run dev
 
 ## Tray Menu
 
-- **Pabbly Flow** - App name (header)
+- **Voice Flow** - App name (header)
 - **Status: Ready** - Current status
 - **Shortcut: Cmd+Shift+.** - Shortcut reminder
 - **Quit** - Exit the application

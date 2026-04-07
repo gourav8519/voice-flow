@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Settings Store
+ * Voice Flow - Settings Store
  * Persistent settings using electron-store
  * Defaults loaded from .env via config.js
  */
@@ -45,7 +45,7 @@ const schema = {
 // Create store with schema validation
 const store = new Store({
   schema,
-  name: 'pabbly-flow-settings',
+  name: 'voice-flow-settings',
   clearInvalidConfig: true
 });
 

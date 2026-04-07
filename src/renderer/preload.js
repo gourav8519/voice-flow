@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Renderer Preload Script
+ * Voice Flow - Renderer Preload Script
  * Exposes IPC methods to the renderer process
  */
 

@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Settings Preload Script
+ * Voice Flow - Settings Preload Script
  * Secure bridge between renderer and main process
  */
 

@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - STT Module
+ * Voice Flow - STT Module
  * Handles communication with local Whisper STT service
  * Supports configurable server URL, language, and translation
  */

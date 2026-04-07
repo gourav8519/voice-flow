@@ -1,5 +1,5 @@
 /**
- * Pabbly Flow - Recorder Script
+ * Voice Flow - Recorder Script
  * Handles microphone recording using MediaRecorder API
  * Runs in a hidden BrowserWindow (renderer process)
  *

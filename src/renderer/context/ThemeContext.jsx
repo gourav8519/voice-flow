@@ -4,51 +4,166 @@ import { ThemeProvider as MuiThemeProvider, createTheme, CssBaseline } from '@mu
 const ThemeContext = createContext(null);
 
 function buildTheme(mode) {
+  const isLight = mode === 'light';
+
   return createTheme({
     palette: {
       mode,
       primary: {
-        main: mode === 'dark' ? '#90caf9' : '#1a1a1a',
+        main: '#6C5CE7',
+        light: '#A29BFE',
+        dark: '#5A4BD1',
       },
       secondary: {
-        main: '#4f8cff',
+        main: '#00B894',
+        light: '#55EFC4',
+        dark: '#00A381',
+      },
+      error: {
+        main: '#FF6B6B',
+        light: '#FF8787',
+        dark: '#EE5A5A',
+      },
+      warning: {
+        main: '#FDCB6E',
+      },
+      success: {
+        main: '#00B894',
       },
       background: {
-        default: mode === 'dark' ? '#121212' : '#faf9f7',
-        paper: mode === 'dark' ? '#1e1e1e' : '#ffffff',
+        default: isLight ? '#F8F9FC' : '#0F0F14',
+        paper: isLight ? '#FFFFFF' : '#1A1A24',
       },
-      divider: mode === 'dark' ? '#333' : '#e5e2de',
+      divider: isLight ? '#E8EAF0' : '#2A2A3C',
       text: {
-        primary: mode === 'dark' ? '#e0e0e0' : '#1a1a1a',
-        secondary: mode === 'dark' ? '#aaa' : '#666',
+        primary: isLight ? '#1A1A2E' : '#E8E8F0',
+        secondary: isLight ? '#6B7280' : '#8B8BA0',
       },
-      // Custom tokens for sidebar and cards
       custom: {
-        sidebar: mode === 'dark' ? '#1a1a1a' : '#f5f3f0',
-        sidebarHover: mode === 'dark' ? '#252525' : '#f0ede9',
-        border: mode === 'dark' ? '#333' : '#e5e2de',
-        cardHover: mode === 'dark' ? '0 2px 8px rgba(255,255,255,0.05)' : '0 2px 8px rgba(0,0,0,0.08)',
-        banner: mode === 'dark' ? '#332b00' : '#fef9e6',
-        bannerText: mode === 'dark' ? '#ccc' : '#666',
-        chipBg: mode === 'dark' ? '#2a2a2a' : 'white',
-        activeItemBg: mode === 'dark' ? '#2a2a2a' : 'white',
-        buttonBg: mode === 'dark' ? '#e0e0e0' : '#1a1a1a',
-        buttonHover: mode === 'dark' ? '#fff' : '#333',
-        buttonText: mode === 'dark' ? '#121212' : '#fff',
+        sidebar: isLight ? '#FFFFFF' : '#14141E',
+        sidebarHover: isLight ? '#F3F4F8' : '#1E1E2E',
+        sidebarBorder: isLight ? '#F0F1F5' : '#1E1E2E',
+        border: isLight ? '#E8EAF0' : '#2A2A3C',
+        cardBg: isLight ? '#FFFFFF' : '#1A1A24',
+        cardHover: isLight ? '0 4px 16px rgba(108,92,231,0.08)' : '0 4px 16px rgba(0,0,0,0.3)',
+        cardBorder: isLight ? '#E8EAF0' : '#2A2A3C',
+        activeItemBg: isLight ? '#F0EDFF' : '#252540',
+        activeItemBorder: isLight ? '#6C5CE7' : '#6C5CE7',
+        banner: isLight ? '#F0EDFF' : '#1E1B3A',
+        bannerText: isLight ? '#6C5CE7' : '#A29BFE',
+        chipBg: isLight ? '#F3F4F8' : '#252540',
+        buttonBg: isLight ? '#6C5CE7' : '#6C5CE7',
+        buttonHover: isLight ? '#5A4BD1' : '#7C6CF7',
+        buttonText: '#FFFFFF',
+        gradient: 'linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%)',
+        gradientSecondary: 'linear-gradient(135deg, #00B894 0%, #55EFC4 100%)',
+        gradientWarm: 'linear-gradient(135deg, #FD79A8 0%, #FDCB6E 100%)',
+        gradientCool: 'linear-gradient(135deg, #74B9FF 0%, #A29BFE 100%)',
+        inputBg: isLight ? '#F8F9FC' : '#14141E',
+        inputBorder: isLight ? '#E0E3EB' : '#2A2A3C',
+        inputFocusBorder: '#6C5CE7',
+        successBg: isLight ? '#E8F8F0' : '#0A2E1F',
+        errorBg: isLight ? '#FFF0F0' : '#2E0A0A',
+        overlayBg: isLight ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.6)',
       },
     },
     typography: {
-      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif',
+      h4: {
+        fontWeight: 700,
+        letterSpacing: '-0.02em',
+      },
+      h5: {
+        fontWeight: 600,
+        letterSpacing: '-0.01em',
+      },
+      h6: {
+        fontWeight: 600,
+      },
+      body1: {
+        lineHeight: 1.6,
+      },
+      body2: {
+        lineHeight: 1.5,
+      },
     },
     shape: {
-      borderRadius: 8,
+      borderRadius: 12,
     },
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: {
+            scrollbarWidth: 'thin',
+            scrollbarColor: isLight ? '#D1D5DB #F8F9FC' : '#3A3A4C #0F0F14',
+          },
+          '::-webkit-scrollbar': {
+            width: '6px',
+          },
+          '::-webkit-scrollbar-track': {
+            background: 'transparent',
+          },
+          '::-webkit-scrollbar-thumb': {
+            background: isLight ? '#D1D5DB' : '#3A3A4C',
+            borderRadius: '3px',
+          },
+          '::-webkit-scrollbar-thumb:hover': {
+            background: isLight ? '#9CA3AF' : '#4A4A5C',
+          },
+        },
+      },
       MuiButton: {
         styleOverrides: {
           root: {
             textTransform: 'none',
-            fontWeight: 500,
+            fontWeight: 600,
+            borderRadius: 10,
+            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            backgroundImage: 'none',
+          },
+        },
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            borderRadius: 16,
+            backgroundImage: 'none',
+          },
+        },
+      },
+      MuiSwitch: {
+        styleOverrides: {
+          root: {
+            width: 44,
+            height: 24,
+            padding: 0,
+          },
+          switchBase: {
+            padding: 2,
+            '&.Mui-checked': {
+              transform: 'translateX(20px)',
+              color: '#fff',
+              '& + .MuiSwitch-track': {
+                backgroundColor: '#6C5CE7',
+                opacity: 1,
+              },
+            },
+          },
+          thumb: {
+            width: 20,
+            height: 20,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+          },
+          track: {
+            borderRadius: 12,
+            backgroundColor: isLight ? '#D1D5DB' : '#3A3A4C',
+            opacity: 1,
           },
         },
       },
